@@ -212,3 +212,11 @@ No runtime dependencies. TypeScript, Vite, Vitest.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+<!-- sen-publish:links -->
+## Links
+
+- 🌐 Demo: https://sen.ltd/portfolio/norinori/
+- 📝 記事: https://qiita.com/sen-ltd/items/2751d1a73eb3dda0f0ab
+- 📝 dev.to: https://dev.to/sendotltd/solving-norinori-the-puzzle-with-nothing-written-on-it-3jl5
+<!-- /sen-publish:links -->
