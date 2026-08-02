@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Norinori — the puzzle with nothing written on it</title>
+    <meta
+      name="description"
+      content="Norinori in the browser with three rule sets inside. The puzzle carries no clue numbers at all: the entire board is a partition, so there is nothing for a generator to carve away, and the natural variable is not the cell but the region, whose domain is its at-most-C(n,2) shaded pairs. Lifting the board that way turns a global condition about dominoes wandering across borders into ordinary arc consistency. Cross-checked against two independent brute-force counters that share no code with the propagators."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cg stroke='%2334d399' stroke-width='2' fill='none'%3E%3Crect x='4' y='4' width='24' height='24'/%3E%3Cpath d='M16 4v11M4 15h24M16 15v13'/%3E%3C/g%3E%3Crect x='6' y='6' width='8' height='4' fill='%2334d399'/%3E%3Crect x='18' y='17' width='4' height='8' fill='%2334d399'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Nori<span>nori</span></h1>
+        <p class="sub">
+          The grid is cut into <strong>regions</strong>. Shade cells so that
+          every region holds <strong>exactly two shaded cells</strong>, and every
+          shaded cell has <strong>exactly one shaded neighbour</strong> — the
+          shaded cells fall apart into <strong>dominoes</strong>, which are free
+          to straddle a border. Click to cycle
+          shaded&nbsp;→&nbsp;white&nbsp;→&nbsp;blank; right-click marks a cell
+          white directly.
+        </p>
+      </header>
+
+      <div id="wrap">
+        <div id="board" aria-label="norinori board"></div>
+      </div>
+
+      <div class="hud">
+        <span id="status"></span>
+      </div>
+
+      <div class="controls">
+        <label>Size
+          <select id="size">
+            <option value="6">6×6</option>
+            <option value="7">7×7</option>
+            <option value="8" selected>8×8</option>
+            <option value="10">10×10</option>
+          </select>
+        </label>
+        <label>Level
+          <select id="level">
+            <option value="pairs">arcs only</option>
+            <option value="probe" selected>needs probing</option>
+          </select>
+        </label>
+        <button id="new">New</button>
+        <button id="hint">Hint</button>
+        <button id="check">Check</button>
+        <button id="solve">Solve</button>
+        <button id="clear">Clear</button>
+      </div>
+
+      <p class="note">
+        Look at the board again: <strong>there is nothing written on it</strong>.
+        Every other puzzle in this series hands you numbers — a room holds three
+        shaded cells, a row starts with a 4 — and the generator's job is to carve
+        those numbers away until the board is about to stop being unique. Norinori
+        has none. The partition <em>is</em> the puzzle, which changes both halves
+        of the problem: there is nothing to carve, and the natural variable is not
+        the cell.
+      </p>
+      <p class="note" style="border-top: 0; margin-top: 0; padding-top: 0">
+        Take the region as the variable instead. A region of <em>k</em> cells has
+        exactly one decision to make — which two of its cells are shaded — so its
+        domain is the <code>C(k,2)</code> pairs, and the domain is small: the mean
+        region here is 4 cells, which is <strong>6 pairs</strong>. Under that
+        lifting the rule about dominoes wandering across the board becomes an
+        ordinary binary constraint between neighbouring regions, and enforcing it
+        is textbook AC-3. Three rule sets ship — <code>local</code> (count the
+        region, look at the four neighbours, repeat), <code>pairs</code> (the
+        same, plus arc consistency on the region variables) and
+        <code>probe</code> (singleton consistency on top). Measured over unique
+        boards generated with <em>no</em> solvability filter, so the last column is
+        not circular:
+      </p>
+      <table class="note" style="margin: 0 auto">
+        <tr><th>size</th><th>local</th><th>pairs</th><th>probe</th><th>mean region</th></tr>
+        <tr><td>5×5</td><td>0%</td><td>55%</td><td>100%</td><td>4.2</td></tr>
+        <tr><td>6×6</td><td>3%</td><td>53%</td><td>100%</td><td>4.0</td></tr>
+        <tr><td>7×7</td><td>0%</td><td>33%</td><td>100%</td><td>4.1</td></tr>
+        <tr><td>8×8</td><td>0%</td><td>62%</td><td>100%</td><td>4.1</td></tr>
+      </table>
+      <p class="note" style="border-top: 0; margin-top: 0; padding-top: 0">
+        A 900-position property test says the same thing from the other side: the
+        cell-local rules never decided a cell the lifting missed (0 of 900, and it
+        is subsumed by construction), while the lifting decided more in
+        <strong>509</strong> of them, <strong>+11.4 cells</strong> on average.
+      </p>
+      <p class="note">
+        <strong>Generation is the strange part.</strong> With no clues to remove,
+        the only thing to vary is the partition — and a partition drawn at random
+        is essentially never a puzzle. It is usually not even solvable:
+      </p>
+      <table class="note" style="margin: 0 auto">
+        <tr><th>size</th><th>no shading at all</th><th>exactly one</th><th>two or more</th></tr>
+        <tr><td>5×5</td><td>62%</td><td>5%</td><td>33%</td></tr>
+        <tr><td>6×6</td><td>77%</td><td>2%</td><td>22%</td></tr>
+        <tr><td>7×7</td><td>93%</td><td>0%</td><td>7%</td></tr>
+      </table>
+      <p class="note" style="border-top: 0; margin-top: 0; padding-top: 0">
+        So the generator works backwards: draw the <em>shading</em> first — an
+        induced matching, a set of dominoes no two of which touch, which is
+        already a legal shaded set — then grow one region around each pair of
+        shaded cells. One number decides whether that produces a puzzle or mush.
+        Every region holds exactly two shaded cells, so the mean region size is
+        pinned at <code>2 / shaded fraction</code>: a matching covering 36% of the
+        board forces regions of 5.4 cells and partitions with hundreds of
+        solutions, while one covering 50% forces regions of 4. Plain greedy
+        matching stalls at 36%; a remove-one-and-refill pass takes it to 48–50%,
+        which is the packing limit for a grid. What is left over is closed by
+        walking counterexamples: find a rival shading, move one cell it shades
+        into a neighbouring region, repeat.
+      </p>
+      <p class="note">
+        <strong>Two rules, both load-bearing.</strong> Take the shipped 5×5 boards
+        and switch one rule off in the validator. Without the region counts, every
+        board gives the same <strong>7,358</strong> shadings — with only the domino
+        rule left the partition is not read at all, so the answer is a property of
+        the 5×5 grid rather than of the puzzle. Without the domino rule, every
+        region picks its pair independently and the median board gives
+        <strong>54,000</strong>. Zero of the 80 stay unique.
+      </p>
+      <p class="note">
+        <strong>And a free theorem.</strong> Every region holds exactly two shaded
+        cells; every shaded cell sits in exactly one domino. So if you project a
+        solution onto the regions — each domino becomes an edge between the regions
+        of its two cells, an edge that becomes a self-loop when both cells are in
+        the same region — <strong>every region has degree exactly 2</strong>. The
+        projection is a 2-regular multigraph, which is to say a disjoint union of
+        cycles covering every region. Over 919 regions of shipped boards: 87% of
+        the cycles are a single region with its own domino inside it, 11% are pairs
+        of regions swapping halves, the longest seen is 4, and 25% of all dominoes
+        cross a border.
+        <br /><br />
+        Soundness is pinned by two brute-force counters that share no code with the
+        propagators — one walking the cells, one walking the regions — plus an
+        independent validator; four counters must agree on solution counts, and a
+        disagreement is how an unsound propagator gets caught. 124 tests.
+      </p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

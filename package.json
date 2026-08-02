@@ -1,0 +1,22 @@
+{
+  "name": "norinori",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Norinori with three rule sets inside. The puzzle has no clue numbers at all — the entire board is a partition — so the natural variable is not the cell but the region, whose domain is its at-most-C(n,2) shaded pairs. Cross-checked against two independent brute-force counters. TypeScript, no runtime deps.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "generate": "vite-node tools/generate.mts",
+    "stats": "vite-node tools/stats.mts"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vite-node": "^2.1.5",
+    "vitest": "^2.1.5"
+  },
+  "license": "MIT"
+}
